@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nota Konten — Generator Prompt Visual F&B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chalk-black:#1c1a17;
+    --chalk-surface:#26231e;
+    --chalk-surface-2:#2f2b24;
+    --chili:#c8402c;
+    --chili-bright:#e2523a;
+    --turmeric:#e2a53a;
+    --paper:#f4ede0;
+    --paper-dim:#a89b86;
+    --line:#3c372e;
+    --good:#7ba05b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--chalk-black);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(226,82,58,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(226,165,58,0.05), transparent 40%);
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* HERO */
+  .hero{padding:38px 4px 30px;border-bottom:1px dashed var(--line);margin-bottom:34px;position:relative;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--turmeric);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:8px;height:8px;background:var(--chili-bright);border-radius:50%;display:inline-block;box-shadow:0 0 8px var(--chili-bright);}
+  h1{
+    font-family:'Anton',sans-serif;
+    font-weight:400;
+    font-size:clamp(38px,7vw,64px);
+    line-height:0.95;
+    letter-spacing:0.5px;
+    margin:0 0 14px;
+    text-transform:uppercase;
+    color:var(--paper);
+  }
+  h1 span{color:var(--chili-bright);}
+  .hero p{max-width:520px;color:var(--paper-dim);font-size:15.5px;line-height:1.6;margin:0;}
+
+  /* PROFILE BAR */
+  .profile{
+    background:var(--chalk-surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:26px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .profile-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--paper-dim);
+    grid-column:1/-1;margin-bottom:-4px;
+  }
+  @media(max-width:560px){.profile{grid-template-columns:1fr;}}
+
+  /* FORM */
+  .panel{
+    background:var(--chalk-surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:24px;
+    margin-bottom:20px;
+  }
+  .panel h2{
+    font-family:'Anton',sans-serif;font-weight:400;
+    font-size:20px;text-transform:uppercase;letter-spacing:0.5px;
+    margin:0 0 18px;color:var(--turmeric);
+  }
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-size:12.5px;font-weight:600;color:var(--paper-dim);
+    margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;
+  }
+  input[type=text], input[type=tel], input[type=number], select, textarea{
+    width:100%;background:var(--chalk-black);border:1px solid var(--line);
+    color:var(--paper);padding:11px 12px;border-radius:7px;font-size:14.5px;
+    font-family:'Inter',sans-serif;
+  }
+  input:focus, select:focus, textarea:focus{outline:2px solid var(--chili-bright);outline-offset:1px;border-color:var(--chili-bright);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:560px){.row2{grid-template-columns:1fr;}}
+
+  input[type=file]{
+    width:100%;background:var(--chalk-black);border:1px dashed var(--line);
+    color:var(--paper-dim);padding:9px 10px;border-radius:7px;font-size:12.5px;
+  }
+  .upload-hint{font-size:11px;color:var(--paper-dim);margin-top:5px;font-family:'JetBrains Mono',monospace;}
+  .upload-hint.ok{color:var(--good);}
+
+  .chip-group{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--chalk-black);color:var(--paper-dim);font-size:13px;font-weight:600;
+    cursor:pointer;user-select:none;transition:all .15s;
+  }
+  .chip.active{background:var(--chili);border-color:var(--chili-bright);color:#fff;}
+  .chip:hover{border-color:var(--chili-bright);}
+
+  .btn-generate{
+    width:100%;padding:16px;border:none;border-radius:8px;
+    background:var(--chili);color:#fff;font-family:'Anton',sans-serif;
+    font-size:18px;letter-spacing:0.5px;text-transform:uppercase;cursor:pointer;
+    transition:background .15s;margin-top:6px;
+  }
+  .btn-generate:hover{background:var(--chili-bright);}
+  .btn-generate:disabled{background:#4a453c;cursor:not-allowed;color:var(--paper-dim);}
+
+  .error-box{
+    background:rgba(200,64,44,0.12);border:1px solid var(--chili);color:#f0b3a6;
+    padding:12px 14px;border-radius:7px;font-size:13.5px;margin-top:14px;display:none;
+  }
+
+  /* OUTPUT - NOTA WARUNG */
+  #output-zone{display:none;}
+  .nota{
+    background:var(--paper);
+    color:#2a2620;
+    border-radius:4px;
+    padding:0;
+    position:relative;
+    margin-top:30px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  }
+  .nota-top{
+    height:14px;
+    background:
+      linear-gradient(-45deg, transparent 6px, var(--chalk-black) 6px) 0 0/12px 12px repeat-x,
+      linear-gradient(45deg, transparent 6px, var(--chalk-black) 6px) 0 0/12px 12px repeat-x;
+    background-color:var(--paper);
+  }
+  .nota-inner{padding:26px 28px 30px;}
+  .nota-head{
+    text-align:center;border-bottom:2px dashed #c9beA6;padding-bottom:16px;margin-bottom:18px;
+  }
+  .nota-head .biz{font-family:'Anton',sans-serif;font-size:24px;text-transform:uppercase;letter-spacing:0.5px;}
+  .nota-head .meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:#6b6355;margin-top:6px;}
+  .nota-section{margin-bottom:20px;}
+  .nota-section-title{
+    font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;
+    letter-spacing:1.5px;color:var(--chili);font-weight:700;margin-bottom:9px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .nota-section-title::after{content:"";flex:1;border-bottom:1px dotted #c9beA6;}
+  pre.json-block{
+    background:#eee6d4;border:1px solid #d8ccb0;border-radius:6px;padding:14px;
+    font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;
+    overflow-x:auto;white-space:pre-wrap;word-break:break-word;color:#2a2620;
+  }
+  .text-block{font-size:14px;line-height:1.75;}
+  .text-block b{color:var(--chili);}
+  .caption-box{background:#eee6d4;border:1px solid #d8ccb0;border-radius:6px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-top:6px;white-space:pre-wrap;}
+  .copy-btn{
+    font-family:'Inter',sans-serif;font-size:12px;font-weight:700;
+    background:var(--chalk-black);color:var(--paper);border:none;border-radius:5px;
+    padding:6px 12px;cursor:pointer;margin-left:8px;flex-shrink:0;
+  }
+  .copy-btn:hover{background:var(--chili);}
+  .nota-section-title .copy-btn{margin-left:0;}
+  .row-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+
+  .canvas-frame{
+    background:#0000;border:1px solid #d8ccb0;border-radius:6px;padding:10px;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  #composeCanvas{max-width:100%;max-height:420px;border-radius:4px;display:block;}
+
+  .wa-link{
+    display:inline-flex;align-items:center;gap:8px;background:var(--good);color:#fff;
+    padding:11px 18px;border-radius:7px;text-decoration:none;font-weight:700;font-size:14px;margin-top:4px;
+  }
+  .wa-link:hover{opacity:0.9;}
+
+  .bridge{margin-top:24px;padding-top:18px;border-top:2px dashed #c9beA6;}
+  .bridge p{font-size:13px;color:#6b6355;margin:0 0 12px;}
+  .bridge-links{display:flex;flex-wrap:wrap;gap:10px;}
+  .bridge-link{
+    display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:7px;
+    background:#2a2620;color:var(--paper);text-decoration:none;font-size:13px;font-weight:700;flex:1;min-width:150px;
+  }
+  .bridge-link small{font-weight:400;color:var(--paper-dim);font-size:11px;}
+  .bridge-link:hover{background:var(--chili);}
+  .bridge-link:hover small{color:#f0d9d0;}
+
+  .tip{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6b6355;
+    background:#eee6d4;border-left:3px solid var(--turmeric);padding:10px 12px;
+    border-radius:0 5px 5px 0;margin-top:14px;line-height:1.6;
+  }
+
+  .nota-bottom{
+    height:14px;
+    background:
+      linear-gradient(135deg, transparent 6px, var(--chalk-black) 6px) 0 0/12px 12px repeat-x,
+      linear-gradient(-135deg, transparent 6px, var(--chalk-black) 6px) 0 0/12px 12px repeat-x;
+    background-color:var(--paper);
+  }
+
+  .loading-state{display:none;text-align:center;padding:40px 0;color:var(--paper-dim);font-family:'JetBrains Mono',monospace;font-size:13px;}
+  .loading-state .dot-flash{display:inline-block;animation:flash 1s infinite;}
+  @keyframes flash{0%,100%{opacity:0.3;}50%{opacity:1;}}
+
+  footer{margin-top:40px;text-align:center;color:var(--paper-dim);font-size:12px;font-family:'JetBrains Mono',monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Prototype &middot; F&B Content Generator</div>
+    <h1>NOTA <span>KONTEN</span></h1>
+    <p>Isi data menu, tarik satu tuas — keluar prompt gambar siap pakai, caption, dan link WA order. Generate gambarnya di tool AI gratis favorit lo.</p>
+  </div>
+
+  <div class="profile">
+    <div class="profile-label">Profil Usaha (sekali isi, kepakai terus)</div>
+    <div class="field" style="margin-bottom:0;">
+      <label>Nama Usaha</label>
+      <input type="text" id="bizName" placeholder="Warung Geprek Mantap" value="Warung Geprek Mantap">
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label>Nomor WhatsApp</label>
+      <input type="tel" id="bizWa" placeholder="0812-3456-7890" value="0812-3456-7890">
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>1. Jenis Konten</h2>
+    <div class="chip-group" id="contentTypeChips">
+      <div class="chip active" data-value="banner_promo" data-ratio="1:1 / 4:5">Banner Promo</div>
+      <div class="chip" data-value="youtube_thumbnail" data-ratio="16:9">Thumbnail YouTube</div>
+      <div class="chip" data-value="story_tiktok_ig" data-ratio="9:16">Story TikTok/IG</div>
+      <div class="chip" data-value="typography_ad" data-ratio="1:1">Typography Ads</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>2. Data Menu</h2>
+    <div class="field">
+      <label>Nama Menu / Produk</label>
+      <input type="text" id="prodName" placeholder="Ayam Geprek Sambal Bawang" value="Ayam Geprek Sambal Bawang">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Kategori</label>
+        <select id="prodCategory">
+          <option>Makanan Berat</option>
+          <option>Minuman</option>
+          <option>Dessert</option>
+          <option>Snack / Gorengan</option>
+          <option>Menu Sehat / Diet</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Harga (opsional)</label>
+        <input type="text" id="prodPrice" placeholder="Rp 15.000" value="Rp 15.000">
+      </div>
+    </div>
+    <div class="field">
+      <label>USP / Poin Jual Singkat</label>
+      <input type="text" id="prodUsp" placeholder="pedas level 5, gratis ongkir, baru buka..." value="pedas level 5, sambal bawang nampol">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Foto Produk (opsional)</label>
+        <input type="file" id="prodPhoto" accept="image/*">
+        <div class="upload-hint" id="prodPhotoHint">Belum ada foto — kita pakai warna latar sebagai gantinya</div>
+      </div>
+      <div class="field">
+        <label>Logo Usaha (opsional)</label>
+        <input type="file" id="bizLogo" accept="image/*">
+        <div class="upload-hint" id="bizLogoHint">Belum ada logo</div>
+      </div>
+    </div>
+    <div class="tip" style="margin-top:2px;">Foto &amp; logo diproses langsung di browser lo, gak dikirim ke server manapun.</div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Gaya Visual</h2>
+    <div class="field">
+      <label>Mood</label>
+      <div class="chip-group" id="moodChips">
+        <div class="chip active" data-value="hangat & homey">Hangat &amp; Homey</div>
+        <div class="chip" data-value="modern & clean">Modern &amp; Clean</div>
+        <div class="chip" data-value="bold & energic">Bold &amp; Energic</div>
+        <div class="chip" data-value="mewah & premium">Mewah &amp; Premium</div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:16px;">
+      <label>Warna Brand (opsional)</label>
+      <input type="text" id="brandColor" placeholder="misal: merah cabai & kuning kunyit" value="merah cabai & kuning kunyit">
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4. Promo &amp; CTA</h2>
+    <div class="field">
+      <label>Diskon / Promo (opsional)</label>
+      <input type="text" id="promoText" placeholder="Diskon 20% hari ini" value="">
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label>Jenis CTA</label>
+      <select id="ctaType">
+        <option>Order via WhatsApp</option>
+        <option>Kunjungi Toko</option>
+        <option>DM untuk Pesan</option>
+        <option>Cek Menu Selengkapnya</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn-generate" id="generateBtn">Generate Nota Konten</button>
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="loading-state" id="loadingState">
+    meracik prompt<span class="dot-flash">...</span>
+  </div>
+
+  <div id="output-zone">
+    <div class="nota">
+      <div class="nota-top"></div>
+      <div class="nota-inner">
+        <div class="nota-head">
+          <div class="biz" id="notaBizName">Warung Geprek Mantap</div>
+          <div class="meta" id="notaMeta">NOTA-KONTEN &middot; #000001</div>
+        </div>
+
+        <div class="nota-section">
+          <div class="nota-section-title">JSON Prompt Gambar <button class="copy-btn" id="copyJsonBtn">Copy</button></div>
+          <pre class="json-block" id="jsonOutput"></pre>
+        </div>
+
+        <div class="nota-section">
+          <div class="row-btn">
+            <div class="nota-section-title" style="flex:1;">Paket Teks</div>
+            <button class="copy-btn" id="copyTextBtn">Copy Semua</button>
+          </div>
+          <div class="text-block" id="textOutput"></div>
+        </div>
+
+        <div class="nota-section">
+          <div class="row-btn">
+            <div class="nota-section-title" style="flex:1;">Visual Jadi (dari foto lo, gratis, instan)</div>
+            <button class="copy-btn" id="downloadCanvasBtn" style="display:none;">Download PNG</button>
+          </div>
+          <div class="canvas-frame" id="canvasFrame">
+            <canvas id="composeCanvas"></canvas>
+          </div>
+          <div class="tip" id="canvasHint">Upload foto produk di Step 2 kalau mau visual ini otomatis kepakai foto asli lo, bukan cuma warna latar.</div>
+        </div>
+
+        <div class="nota-section" style="margin-bottom:0;">
+          <div class="nota-section-title">Link Order</div>
+          <a href="#" target="_blank" class="wa-link" id="waLinkBtn">
+            💬 Buka Chat WhatsApp
+          </a>
+        </div>
+
+        <div class="bridge">
+          <p>Mau versi lain yang di-generate ulang scene-nya pakai AI (bukan cuma overlay foto lo)? Paste JSON prompt di atas ke salah satu tool gratis ini:</p>
+          <div class="bridge-links">
+            <a href="https://labs.google/fx/tools/image-fx" target="_blank" class="bridge-link">ImageFX (Google)<small>Bagus buat food photography realistis</small></a>
+            <a href="https://www.bing.com/images/create" target="_blank" class="bridge-link">Bing Image Creator<small>Cepat, gratis, tanpa login ribet</small></a>
+            <a href="https://ideogram.ai" target="_blank" class="bridge-link">Ideogram<small>Kalau butuh teks nempel rapi di gambar</small></a>
+          </div>
+          <div class="tip">TIP &middot; Kalau hasil generate kurang pas, edit bagian "lighting" atau "color_palette" di JSON prompt, lalu generate ulang.</div>
+        </div>
+      </div>
+      <div class="nota-bottom"></div>
+    </div>
+  </div>
+
+  <footer>Prototype internal &middot; dibuat buat didiskusikan, bukan produk final</footer>
+</div>
+
+<script>
+let notaCounter = 1;
+let selectedContentType = 'banner_promo';
+let selectedMood = 'hangat & homey';
+let productPhotoImg = null;
+let bizLogoImg = null;
+
+function loadImageFromFile(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>resolve(img);
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById('prodPhoto').addEventListener('change', async (e)=>{
+  const file = e.target.files[0];
+  const hint = document.getElementById('prodPhotoHint');
+  if(!file){ productPhotoImg = null; hint.textContent='Belum ada foto — kita pakai warna latar sebagai gantinya'; hint.classList.remove('ok'); return; }
+  try{
+    productPhotoImg = await loadImageFromFile(file);
+    hint.textContent = 'Foto siap dipakai: ' + file.name;
+    hint.classList.add('ok');
+  }catch(err){
+    hint.textContent = 'Gagal baca foto, coba file lain.';
+  }
+});
+
+document.getElementById('bizLogo').addEventListener('change', async (e)=>{
+  const file = e.target.files[0];
+  const hint = document.getElementById('bizLogoHint');
+  if(!file){ bizLogoImg = null; hint.textContent='Belum ada logo'; hint.classList.remove('ok'); return; }
+  try{
+    bizLogoImg = await loadImageFromFile(file);
+    hint.textContent = 'Logo siap dipakai: ' + file.name;
+    hint.classList.add('ok');
+  }catch(err){
+    hint.textContent = 'Gagal baca logo, coba file lain.';
+  }
+});
+
+document.querySelectorAll('#contentTypeChips .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#contentTypeChips .chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    selectedContentType = chip.dataset.value;
+  });
+});
+document.querySelectorAll('#moodChips .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#moodChips .chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    selectedMood = chip.dataset.value;
+  });
+});
+
+function ratioForType(type){
+  if(type==='youtube_thumbnail') return '16:9';
+  if(type==='story_tiktok_ig') return '9:16';
+  return '1:1';
+}
+
+function waDigits(raw){
+  let d = raw.replace(/\D/g,'');
+  if(d.startsWith('0')) d = '62'+d.slice(1);
+  if(!d.startsWith('62')) d = '62'+d;
+  return d;
+}
+
+const SYSTEM_PROMPT = `Kamu adalah mesin generator prompt visual iklan untuk UMKM F&B Indonesia.
+Tugasmu: dari data menu yang diberikan user, hasilkan SATU objek JSON valid (tidak ada teks lain di luar JSON) dengan schema PERSIS berikut:
+
+{
+  "content_type": string,
+  "platform": string,
+  "aspect_ratio": string,
+  "subject": { "product_name": string, "category": string, "styling": string },
+  "composition": { "camera_angle": string, "framing": string, "background": string },
+  "lighting": string,
+  "color_palette": { "primary": string, "secondary": string, "mood": string },
+  "text_overlay": { "headline": string, "price_tag": string, "cta": string, "placement": string },
+  "business_contact": { "business_name": string, "whatsapp_number": string, "whatsapp_link": string },
+  "negative_prompt": string,
+  "style_reference": string,
+  "text_package": {
+    "headline": string,
+    "sub_headline": string,
+    "cta_text": string,
+    "caption": string,
+    "hashtags": string
+  }
+}
+
+Aturan penting:
+- "styling", "camera_angle", "framing", "background", "lighting", "style_reference" harus ditulis dalam bahasa Inggris deskriptif (food photography style), karena akan dipakai langsung sebagai prompt ke AI image generator.
+- "headline", "cta", "text_package" ditulis dalam Bahasa Indonesia gaya iklan warung/UMKM, singkat dan menjual, sesuai mood yang diminta.
+- "caption" dalam text_package harus siap-post: menarik, ada emoji secukupnya, ada hashtag di baris terpisah dalam field "hashtags".
+- whatsapp_link harus format: https://wa.me/[nomor]?text=[pesan url-encoded singkat menanyakan produk terkait]
+- Jangan menambahkan teks penjelasan apapun di luar objek JSON. Output HARUS bisa langsung di-parse JSON.parse().`;
+
+document.getElementById('generateBtn').addEventListener('click', async ()=>{
+  const bizName = document.getElementById('bizName').value.trim() || 'Usaha Kuliner';
+  const bizWaRaw = document.getElementById('bizWa').value.trim();
+  const waNum = waDigits(bizWaRaw || '0800000000');
+  const prodName = document.getElementById('prodName').value.trim();
+  const category = document.getElementById('prodCategory').value;
+  const price = document.getElementById('prodPrice').value.trim();
+  const usp = document.getElementById('prodUsp').value.trim();
+  const brandColor = document.getElementById('brandColor').value.trim();
+  const promo = document.getElementById('promoText').value.trim();
+  const ctaType = document.getElementById('ctaType').value;
+  const ratio = ratioForType(selectedContentType);
+
+  const errorBox = document.getElementById('errorBox');
+  const loadingState = document.getElementById('loadingState');
+  const outputZone = document.getElementById('output-zone');
+  const btn = document.getElementById('generateBtn');
+
+  errorBox.style.display = 'none';
+  outputZone.style.display = 'none';
+
+  if(!prodName){
+    errorBox.textContent = 'Nama menu/produk wajib diisi.';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  loadingState.style.display = 'block';
+
+  const userMessage = `Data untuk generate:
+- Jenis konten: ${selectedContentType} (platform: ${selectedContentType}, aspect ratio: ${ratio})
+- Nama usaha: ${bizName}
+- Nomor WhatsApp: ${waNum}
+- Nama menu: ${prodName}
+- Kategori: ${category}
+- Harga: ${price || '(tidak ditampilkan)'}
+- USP: ${usp || '(tidak ada)'}
+- Mood visual: ${selectedMood}
+- Warna brand: ${brandColor || '(bebaskan sesuai mood)'}
+- Promo: ${promo || '(tidak ada promo khusus)'}
+- Jenis CTA: ${ctaType}
+
+Hasilkan JSON sesuai schema. whatsapp_number harus persis "${waNum}".`;
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: userMessage }]
+      })
+    });
+    const data = await response.json();
+    let raw = data.content.map(b=>b.text||'').join('').trim();
+    raw = raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
+    const parsed = JSON.parse(raw);
+    renderNota(parsed, bizName, waNum);
+    outputZone.style.display = 'block';
+    outputZone.scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(err){
+    console.error(err);
+    errorBox.textContent = 'Gagal generate — coba lagi ya. (' + (err.message||'unknown error') + ')';
+    errorBox.style.display = 'block';
+  }finally{
+    btn.disabled = false;
+    loadingState.style.display = 'none';
+  }
+});
+
+function renderNota(parsed, bizName, waNum){
+  document.getElementById('notaBizName').textContent = bizName;
+  document.getElementById('notaMeta').textContent = 'NOTA-KONTEN · #' + String(notaCounter++).padStart(6,'0') + ' · ' + new Date().toLocaleDateString('id-ID');
+
+  const jsonForDisplay = { ...parsed };
+  delete jsonForDisplay.text_package;
+  document.getElementById('jsonOutput').textContent = JSON.stringify(jsonForDisplay, null, 2);
+
+  const tp = parsed.text_package || {};
+  document.getElementById('textOutput').innerHTML = `
+    <b>Headline:</b> ${escapeHtml(tp.headline||'')}<br>
+    <b>Sub-headline:</b> ${escapeHtml(tp.sub_headline||'')}<br>
+    <b>CTA:</b> ${escapeHtml(tp.cta_text||'')}<br><br>
+    <b>Caption:</b>
+    <div class="caption-box">${escapeHtml(tp.caption||'')}${tp.hashtags? '\n\n'+escapeHtml(tp.hashtags):''}</div>
+  `;
+
+  const waLink = (parsed.business_contact && parsed.business_contact.whatsapp_link)
+    ? parsed.business_contact.whatsapp_link
+    : `https://wa.me/${waNum}?text=${encodeURIComponent('Halo, saya mau tanya soal '+ (parsed.subject?.product_name||'produk ini'))}`;
+  document.getElementById('waLinkBtn').href = waLink;
+
+  window.__lastJson = JSON.stringify(parsed, null, 2);
+  window.__lastText = `${tp.headline||''}\n${tp.sub_headline||''}\n${tp.cta_text||''}\n\n${tp.caption||''}\n\n${tp.hashtags||''}`;
+
+  composeVisual(parsed);
+}
+
+function ratioDims(type){
+  if(type==='youtube_thumbnail') return {w:1280,h:720};
+  if(type==='story_tiktok_ig') return {w:1080,h:1920};
+  return {w:1080,h:1080};
+}
+
+function drawCover(ctx, img, x, y, w, h){
+  const imgRatio = img.width/img.height;
+  const boxRatio = w/h;
+  let sx,sy,sw,sh;
+  if(imgRatio > boxRatio){
+    sh = img.height; sw = sh*boxRatio;
+    sx = (img.width-sw)/2; sy = 0;
+  }else{
+    sw = img.width; sh = sw/boxRatio;
+    sx = 0; sy = (img.height-sh)/2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, align){
+  const words = (text||'').split(' ');
+  let line = '';
+  const lines = [];
+  for(let n=0;n<words.length;n++){
+    const testLine = line + words[n] + ' ';
+    if(ctx.measureText(testLine).width > maxWidth && n>0){
+      lines.push(line.trim()); line = words[n]+' ';
+    }else{ line = testLine; }
+  }
+  lines.push(line.trim());
+  lines.forEach((l,i)=>{
+    if(align==='center') ctx.textAlign='center';
+    else ctx.textAlign='left';
+    ctx.fillText(l, x, y + i*lineHeight);
+  });
+  return lines.length;
+}
+
+function composeVisual(parsed){
+  const dims = ratioDims(selectedContentType);
+  const canvas = document.getElementById('composeCanvas');
+  canvas.width = dims.w; canvas.height = dims.h;
+  const ctx = canvas.getContext('2d');
+
+  const primary = (parsed.color_palette && parsed.color_palette.primary) || '#c8402c';
+  const secondary = (parsed.color_palette && parsed.color_palette.secondary) || '#e2a53a';
+
+  // Background: photo if available, else gradient from palette
+  if(productPhotoImg){
+    drawCover(ctx, productPhotoImg, 0, 0, dims.w, dims.h);
+    // darken bottom for text legibility
+    const grad = ctx.createLinearGradient(0, dims.h*0.35, 0, dims.h);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.75)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,dims.w,dims.h);
+    // subtle top darken for headline
+    const gradTop = ctx.createLinearGradient(0,0,0,dims.h*0.28);
+    gradTop.addColorStop(0,'rgba(0,0,0,0.55)');
+    gradTop.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = gradTop;
+    ctx.fillRect(0,0,dims.w,dims.h*0.28);
+  }else{
+    const grad = ctx.createLinearGradient(0,0,dims.w,dims.h);
+    grad.addColorStop(0, primary);
+    grad.addColorStop(1, secondary);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,dims.w,dims.h);
+  }
+
+  const pad = dims.w*0.06;
+  const tp2 = parsed.text_overlay || {};
+
+  // Headline (top third)
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `bold ${Math.round(dims.w*0.075)}px Arial, sans-serif`;
+  ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=10;
+  wrapText(ctx, (tp2.headline||'').toUpperCase(), pad, dims.h*0.14, dims.w-pad*2, dims.w*0.085, 'left');
+  ctx.shadowBlur=0;
+
+  // Price tag chip (bottom right)
+  if(tp2.price_tag){
+    ctx.font = `bold ${Math.round(dims.w*0.045)}px Arial, sans-serif`;
+    const priceText = tp2.price_tag;
+    const tw = ctx.measureText(priceText).width;
+    const chipW = tw + dims.w*0.06;
+    const chipH = dims.w*0.09;
+    const chipX = dims.w - pad - chipW;
+    const chipY = dims.h - dims.h*0.22 - chipH;
+    ctx.fillStyle = primary;
+    roundRect(ctx, chipX, chipY, chipW, chipH, chipH/2);
+    ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.textAlign='center';
+    ctx.fillText(priceText, chipX+chipW/2, chipY+chipH/2+dims.w*0.015);
+  }
+
+  // CTA bar (bottom center)
+  if(tp2.cta){
+    const barH = dims.h*0.09;
+    const barY = dims.h - barH - dims.h*0.035;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    roundRect(ctx, pad, barY, dims.w-pad*2, barH, 10);
+    ctx.fill();
+    ctx.fillStyle = secondary;
+    ctx.font = `bold ${Math.round(dims.w*0.04)}px Arial, sans-serif`;
+    ctx.textAlign='center';
+    ctx.fillText(tp2.cta, dims.w/2, barY+barH/2+dims.w*0.013);
+  }
+
+  // Logo (top-left corner)
+  if(bizLogoImg){
+    const logoSize = dims.w*0.13;
+    ctx.save();
+    ctx.beginPath();
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    roundRect(ctx, pad, pad, logoSize, logoSize, 10);
+    ctx.fill();
+    ctx.clip();
+    drawCover(ctx, bizLogoImg, pad+4, pad+4, logoSize-8, logoSize-8);
+    ctx.restore();
+  }
+
+  document.getElementById('downloadCanvasBtn').style.display = 'inline-block';
+  document.getElementById('canvasHint').textContent = productPhotoImg
+    ? 'Visual ini otomatis pakai foto produk & logo yang lo upload — langsung download, gratis.'
+    : 'Belum ada foto diupload, jadi latarnya pakai gradasi warna dari palette. Upload foto biar lebih representatif.';
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+document.getElementById('downloadCanvasBtn').addEventListener('click', ()=>{
+  const canvas = document.getElementById('composeCanvas');
+  const link = document.createElement('a');
+  link.download = 'visual-konten.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById('copyJsonBtn').addEventListener('click', ()=>{
+  navigator.clipboard.writeText(window.__lastJson||'');
+  flashCopied('copyJsonBtn');
+});
+document.getElementById('copyTextBtn').addEventListener('click', ()=>{
+  navigator.clipboard.writeText(window.__lastText||'');
+  flashCopied('copyTextBtn');
+});
+function flashCopied(id){
+  const el = document.getElementById(id);
+  const original = el.textContent;
+  el.textContent = 'Copied!';
+  setTimeout(()=>{ el.textContent = original; }, 1200);
+}
+</script>
+</body>
+</html>
