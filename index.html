@@ -174,7 +174,11 @@
     background:#0000;border:1px solid #d8ccb0;border-radius:6px;padding:10px;
     display:flex;align-items:center;justify-content:center;overflow:hidden;
   }
-  #composeCanvas{max-width:100%;max-height:420px;border-radius:4px;display:block;}
+  #composeCanvas1, #composeCanvas2{max-width:100%;max-height:380px;border-radius:4px;display:block;}
+  .visual-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:620px){.visual-grid{grid-template-columns:1fr;}}
+  .visual-card{display:flex;flex-direction:column;gap:10px;}
+  .download-full{width:100%;text-align:center;margin-left:0;padding:11px;font-size:13px;}
 
   .wa-link{
     display:inline-flex;align-items:center;gap:8px;background:var(--good);color:#fff;
@@ -269,9 +273,9 @@
     </div>
     <div class="row2">
       <div class="field">
-        <label>Foto Produk (opsional)</label>
+        <label>Foto Produk (wajib)</label>
         <input type="file" id="prodPhoto" accept="image/*">
-        <div class="upload-hint" id="prodPhotoHint">Belum ada foto — kita pakai warna latar sebagai gantinya</div>
+        <div class="upload-hint" id="prodPhotoHint">Belum ada foto — wajib diisi biar visual pakai produk asli lo</div>
       </div>
       <div class="field">
         <label>Logo Usaha (opsional)</label>
@@ -331,29 +335,18 @@
           <div class="meta" id="notaMeta">NOTA-KONTEN &middot; #000001</div>
         </div>
 
-        <div class="nota-section">
-          <div class="row-btn">
-            <div class="nota-section-title" style="flex:1;">Paket Teks</div>
-            <button class="copy-btn" id="copyTextBtn">Copy Semua</button>
-          </div>
-          <div class="text-block" id="textOutput"></div>
-        </div>
-
-        <div class="nota-section">
-          <div class="row-btn">
-            <div class="nota-section-title" style="flex:1;">Visual Jadi</div>
-            <button class="copy-btn" id="downloadCanvasBtn" style="display:none;">Download PNG</button>
-          </div>
-          <div class="canvas-frame" id="canvasFrame">
-            <canvas id="composeCanvas"></canvas>
-          </div>
-        </div>
-
         <div class="nota-section" style="margin-bottom:0;">
-          <div class="nota-section-title">Link Order</div>
-          <a href="#" target="_blank" class="wa-link" id="waLinkBtn">
-            💬 Buka Chat WhatsApp
-          </a>
+          <div class="nota-section-title">Visual Jadi (2 Variasi)</div>
+          <div class="visual-grid">
+            <div class="visual-card">
+              <div class="canvas-frame"><canvas id="composeCanvas1"></canvas></div>
+              <button class="copy-btn download-full" id="downloadBtn1" style="display:none;">Download Variasi 1</button>
+            </div>
+            <div class="visual-card">
+              <div class="canvas-frame"><canvas id="composeCanvas2"></canvas></div>
+              <button class="copy-btn download-full" id="downloadBtn2" style="display:none;">Download Variasi 2</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="nota-bottom"></div>
@@ -371,6 +364,7 @@ let productPhotoImg = null;
 let productPhotoBase64 = null;
 let productPhotoMime = null;
 let bizLogoImg = null;
+let photoLoading = false;
 
 function loadImageFromFile(file){
   return new Promise((resolve,reject)=>{
@@ -389,7 +383,10 @@ function loadImageFromFile(file){
 document.getElementById('prodPhoto').addEventListener('change', async (e)=>{
   const file = e.target.files[0];
   const hint = document.getElementById('prodPhotoHint');
-  if(!file){ productPhotoImg=null; productPhotoBase64=null; hint.textContent='Belum ada foto — kita pakai warna latar sebagai gantinya'; hint.classList.remove('ok'); return; }
+  if(!file){ productPhotoImg=null; productPhotoBase64=null; hint.textContent='Belum ada foto — wajib diisi biar visual pakai produk asli lo'; hint.classList.remove('ok'); return; }
+  photoLoading = true;
+  hint.textContent = 'Membaca foto...';
+  hint.classList.remove('ok');
   try{
     const {img, dataUrl} = await loadImageFromFile(file);
     productPhotoImg = img;
@@ -399,6 +396,8 @@ document.getElementById('prodPhoto').addEventListener('change', async (e)=>{
     hint.classList.add('ok');
   }catch(err){
     hint.textContent = 'Gagal baca foto, coba file lain.';
+  }finally{
+    photoLoading = false;
   }
 });
 
@@ -445,29 +444,29 @@ function waDigits(raw){
 }
 
 const SYSTEM_PROMPT = `Kamu adalah mesin generator gaya visual iklan untuk UMKM F&B Indonesia.
-Tugasmu: dari data menu yang diberikan user, hasilkan SATU objek JSON valid (tidak ada teks lain di luar JSON) dengan schema PERSIS berikut:
+Tugasmu: dari data menu yang diberikan user, hasilkan SATU objek JSON valid (tidak ada teks lain di luar JSON) dengan schema PERSIS berikut — berisi 2 VARIASI gaya visual dari data yang sama:
 
 {
-  "content_type": string,
   "aspect_ratio": string,
-  "color_palette": { "primary": string (hex code, contoh "#C8402C"), "secondary": string (hex code), "mood": string },
-  "text_overlay": { "headline": string, "price_tag": string, "cta": string },
-  "business_contact": { "business_name": string, "whatsapp_number": string, "whatsapp_link": string },
-  "text_package": {
-    "headline": string,
-    "sub_headline": string,
-    "cta_text": string,
-    "caption": string,
-    "hashtags": string
-  }
+  "variants": [
+    {
+      "color_palette": { "primary": string (hex code, contoh "#C8402C"), "secondary": string (hex code) },
+      "text_overlay": { "headline": string, "price_tag": string, "cta": string },
+      "layout": "headline_top" or "headline_bottom"
+    },
+    {
+      "color_palette": { "primary": string (hex code beda dari variant 1), "secondary": string (hex code) },
+      "text_overlay": { "headline": string (kalimat beda dari variant 1, angle sama tapi gaya beda), "price_tag": string, "cta": string },
+      "layout": "headline_top" or "headline_bottom" (beda dari variant 1)
+    }
+  ]
 }
 
 Aturan penting:
 - "color_palette.primary" dan "secondary" harus kode hex warna sungguhan yang estetik dan sesuai kategori makanan + mood yang diminta (misal makanan pedas + hangat&homey → merah cabai/oranye hangat; dessert + mewah&premium → ungu tua/emas). Ini dipakai langsung sebagai warna aksen di visual.
-- "headline" di text_overlay harus PENDEK (maks 6 kata), menjual, dalam Bahasa Indonesia gaya iklan warung — ini yang bakal dirender besar di gambar.
-- "cta" di text_overlay juga pendek, actionable (maks 5 kata), termasuk nomor WA kalau CTA jenisnya order via WhatsApp.
-- "text_package" (headline, sub_headline, cta_text, caption, hashtags) untuk keperluan caption media sosial, boleh lebih panjang dan naratif.
-- whatsapp_link harus format: https://wa.me/[nomor]?text=[pesan url-encoded singkat menanyakan produk terkait]
+- "headline" harus PENDEK (maks 6 kata), menjual, dalam Bahasa Indonesia gaya iklan warung — ini yang bakal dirender besar di gambar.
+- "cta" juga pendek, actionable (maks 5 kata), termasuk nomor WA kalau CTA jenisnya order via WhatsApp.
+- Dua variant harus terasa beda (warna, sudut kalimat headline, posisi layout), bukan cuma copy-paste dengan sedikit ubahan.
 - Jangan menambahkan teks penjelasan apapun di luar objek JSON. Output HARUS bisa langsung di-parse JSON.parse().`;
 
 document.getElementById('generateBtn').addEventListener('click', async ()=>{
@@ -499,6 +498,19 @@ document.getElementById('generateBtn').addEventListener('click', async ()=>{
   }
   if(!prodName){
     errorBox.textContent = 'Nama menu/produk wajib diisi.';
+    errorBox.style.display = 'block';
+    return;
+  }
+  if(photoLoading){
+    errorBox.textContent = 'Tunggu sebentar, foto masih diproses...';
+    errorBox.style.display = 'block';
+    return;
+  }
+  if(!productPhotoImg){
+    errorBox.textContent = 'Upload foto produk dulu — wajib, karena visual dibuat dari foto asli lo.';
+    errorBox.style.display = 'block';
+    return;
+  }
     errorBox.style.display = 'block';
     return;
   }
@@ -555,23 +567,10 @@ function renderNota(parsed, bizName, waNum){
   document.getElementById('notaBizName').textContent = bizName;
   document.getElementById('notaMeta').textContent = 'NOTA-KONTEN · #' + String(notaCounter++).padStart(6,'0') + ' · ' + new Date().toLocaleDateString('id-ID');
 
-  const tp = parsed.text_package || {};
-  document.getElementById('textOutput').innerHTML = `
-    <b>Headline:</b> ${escapeHtml(tp.headline||'')}<br>
-    <b>Sub-headline:</b> ${escapeHtml(tp.sub_headline||'')}<br>
-    <b>CTA:</b> ${escapeHtml(tp.cta_text||'')}<br><br>
-    <b>Caption:</b>
-    <div class="caption-box">${escapeHtml(tp.caption||'')}${tp.hashtags? '\n\n'+escapeHtml(tp.hashtags):''}</div>
-  `;
-
-  const waLink = (parsed.business_contact && parsed.business_contact.whatsapp_link)
-    ? parsed.business_contact.whatsapp_link
-    : `https://wa.me/${waNum}?text=${encodeURIComponent('Halo, saya mau tanya soal '+ (parsed.text_overlay?.headline||'produk ini'))}`;
-  document.getElementById('waLinkBtn').href = waLink;
-
-  window.__lastText = `${tp.headline||''}\n${tp.sub_headline||''}\n${tp.cta_text||''}\n\n${tp.caption||''}\n\n${tp.hashtags||''}`;
-
-  composeVisual(parsed);
+  const variants = parsed.variants || [];
+  const aspectRatio = parsed.aspect_ratio;
+  composeVisual(variants[0] || {}, aspectRatio, 'composeCanvas1', 'downloadBtn1');
+  composeVisual(variants[1] || variants[0] || {}, aspectRatio, 'composeCanvas2', 'downloadBtn2');
 }
 
 function ratioDims(type){
@@ -613,30 +612,37 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, align){
   return lines.length;
 }
 
-function composeVisual(parsed){
+function composeVisual(variant, aspectRatioLabel, canvasId, downloadBtnId){
   const dims = ratioDims(selectedContentType);
-  const canvas = document.getElementById('composeCanvas');
+  const canvas = document.getElementById(canvasId);
   canvas.width = dims.w; canvas.height = dims.h;
   const ctx = canvas.getContext('2d');
 
-  const primary = (parsed.color_palette && parsed.color_palette.primary) || '#c8402c';
-  const secondary = (parsed.color_palette && parsed.color_palette.secondary) || '#e2a53a';
+  const primary = (variant.color_palette && variant.color_palette.primary) || '#c8402c';
+  const secondary = (variant.color_palette && variant.color_palette.secondary) || '#e2a53a';
+  const layout = variant.layout === 'headline_bottom' ? 'headline_bottom' : 'headline_top';
 
   // Background: photo if available, else gradient from palette
   if(productPhotoImg){
     drawCover(ctx, productPhotoImg, 0, 0, dims.w, dims.h);
-    // darken bottom for text legibility
-    const grad = ctx.createLinearGradient(0, dims.h*0.35, 0, dims.h);
-    grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(1, 'rgba(0,0,0,0.75)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0,0,dims.w,dims.h);
-    // subtle top darken for headline
-    const gradTop = ctx.createLinearGradient(0,0,0,dims.h*0.28);
-    gradTop.addColorStop(0,'rgba(0,0,0,0.55)');
-    gradTop.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle = gradTop;
-    ctx.fillRect(0,0,dims.w,dims.h*0.28);
+    if(layout === 'headline_bottom'){
+      const grad = ctx.createLinearGradient(0, dims.h*0.45, 0, dims.h);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.85)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,dims.w,dims.h);
+    }else{
+      const grad = ctx.createLinearGradient(0, dims.h*0.35, 0, dims.h);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.75)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,dims.w,dims.h);
+      const gradTop = ctx.createLinearGradient(0,0,0,dims.h*0.28);
+      gradTop.addColorStop(0,'rgba(0,0,0,0.55)');
+      gradTop.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = gradTop;
+      ctx.fillRect(0,0,dims.w,dims.h*0.28);
+    }
   }else{
     const grad = ctx.createLinearGradient(0,0,dims.w,dims.h);
     grad.addColorStop(0, primary);
@@ -646,13 +652,14 @@ function composeVisual(parsed){
   }
 
   const pad = dims.w*0.06;
-  const tp2 = parsed.text_overlay || {};
+  const tp2 = variant.text_overlay || {};
+  const headlineY = layout === 'headline_bottom' ? dims.h*0.62 : dims.h*0.14;
 
-  // Headline (top third)
+  // Headline
   ctx.fillStyle = '#ffffff';
   ctx.font = `bold ${Math.round(dims.w*0.075)}px Arial, sans-serif`;
   ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=10;
-  wrapText(ctx, (tp2.headline||'').toUpperCase(), pad, dims.h*0.14, dims.w-pad*2, dims.w*0.085, 'left');
+  wrapText(ctx, (tp2.headline||'').toUpperCase(), pad, headlineY, dims.w-pad*2, dims.w*0.085, 'left');
   ctx.shadowBlur=0;
 
   // Price tag chip (bottom right)
@@ -698,7 +705,7 @@ function composeVisual(parsed){
     ctx.restore();
   }
 
-  document.getElementById('downloadCanvasBtn').style.display = 'inline-block';
+  document.getElementById(downloadBtnId).style.display = 'inline-block';
 }
 
 function roundRect(ctx, x, y, w, h, r){
@@ -711,30 +718,15 @@ function roundRect(ctx, x, y, w, h, r){
   ctx.closePath();
 }
 
-document.getElementById('downloadCanvasBtn').addEventListener('click', ()=>{
-  const canvas = document.getElementById('composeCanvas');
+function downloadCanvas(canvasId, filename){
+  const canvas = document.getElementById(canvasId);
   const link = document.createElement('a');
-  link.download = 'visual-konten.png';
+  link.download = filename;
   link.href = canvas.toDataURL('image/png');
   link.click();
-});
-
-function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
 }
-
-document.getElementById('copyTextBtn').addEventListener('click', ()=>{
-  navigator.clipboard.writeText(window.__lastText||'');
-  flashCopied('copyTextBtn');
-});
-function flashCopied(id){
-  const el = document.getElementById(id);
-  const original = el.textContent;
-  el.textContent = 'Copied!';
-  setTimeout(()=>{ el.textContent = original; }, 1200);
-}
+document.getElementById('downloadBtn1').addEventListener('click', ()=>downloadCanvas('composeCanvas1','visual-konten-variasi-1.png'));
+document.getElementById('downloadBtn2').addEventListener('click', ()=>downloadCanvas('composeCanvas2','visual-konten-variasi-2.png'));
 </script>
 </body>
 </html>
