@@ -362,6 +362,7 @@ function buildVariant(idx, data){
     platform: PLATFORM_MAP[data.contentType] || 'instagram_feed',
     aspect_ratio: data.ratio,
     resolution: RESOLUTION_MAP[data.ratio] || '1080x1350',
+    brand_name: data.bizName,
     subject: {
       product_name: data.prodName,
       category: CATEGORY_SLUG[data.category] || 'makanan_berat',
@@ -389,6 +390,11 @@ function buildVariant(idx, data){
       visual_effect: 'cinematic contrast, realistic texture, mouth-watering details'
     },
     text_overlay: {
+      brand_tag: {
+        text: data.bizName,
+        style: 'small logo-style branding text, subtle and unobtrusive',
+        placement: 'top corner (small, does not compete with headline)'
+      },
       headline: {
         text: headline,
         style: 'bold modern typography, high-impact food campaign style',
@@ -441,7 +447,7 @@ document.getElementById('generateBtn').addEventListener('click', ()=>{
   }
 
   const data = {
-    prodName, category, price, usp, promo, ctaType, waNum,
+    prodName, category, price, usp, promo, ctaType, waNum, bizName,
     mood: selectedMood, ratio: selectedRatio,
     contentType: selectedContentType
   };
