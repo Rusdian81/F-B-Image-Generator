@@ -90,6 +90,10 @@
   }
   .chip.active{background:var(--chili);border-color:var(--chili-bright);color:#fff;}
   .chip:hover{border-color:var(--chili-bright);}
+  .chip-ratio{
+    font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.7;margin-left:4px;
+  }
+  .chip-hint{font-size:12px;color:var(--paper-dim);line-height:1.6;margin:12px 0 0;}
 
   .btn-generate{
     width:100%;padding:16px;border:none;border-radius:8px;background:var(--chili);color:#fff;
@@ -162,7 +166,7 @@
   <div class="hero">
     <div class="eyebrow">Prompt Generator &middot; F&B</div>
     <h1>NOTA <span>KONTEN</span></h1>
-    <p>Isi data menu, dapet 2 prompt siap tempel ke AI image generator gratis (Bing/Gemini/ImageFX) — lengkap sama headline, warna, dan link order WA. Gak perlu API key.</p>
+    <p>Isi data menu usaha lu, sistem otomatis nyusun prompt visual dalam format JSON yang siap tempel ke AI image generator gratis kayak Bing Image Creator, Gemini, atau ImageFX — tinggal isi form, generate, copy.</p>
   </div>
 
   <div class="profile">
@@ -180,11 +184,12 @@
   <div class="panel">
     <h2>1. Jenis Konten</h2>
     <div class="chip-group" id="contentTypeChips">
-      <div class="chip active" data-value="banner_promo" data-ratio="4:5">Banner Promo</div>
-      <div class="chip" data-value="youtube_thumbnail" data-ratio="16:9">Thumbnail YouTube</div>
-      <div class="chip" data-value="story_tiktok_ig" data-ratio="9:16">Story TikTok/IG</div>
-      <div class="chip" data-value="typography_ad" data-ratio="1:1">Typography Ads</div>
+      <div class="chip active" data-value="banner_promo" data-ratio="4:5">Banner Promo <span class="chip-ratio">4:5</span></div>
+      <div class="chip" data-value="youtube_thumbnail" data-ratio="16:9">Thumbnail YouTube <span class="chip-ratio">16:9</span></div>
+      <div class="chip" data-value="story_tiktok_ig" data-ratio="9:16">Story TikTok/IG <span class="chip-ratio">9:16</span></div>
+      <div class="chip" data-value="typography_ad" data-ratio="1:1">Typography Ads <span class="chip-ratio">1:1</span></div>
     </div>
+    <p class="chip-hint">Rasio gambar ngikutin platform tujuan — 4:5 buat feed IG/FB, 16:9 buat thumbnail YouTube, 9:16 buat story/reels/TikTok, 1:1 buat post persegi.</p>
   </div>
 
   <div class="panel">
