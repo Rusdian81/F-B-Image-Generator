@@ -158,11 +158,6 @@
     display:flex;align-items:center;gap:8px;
   }
   .nota-section-title::after{content:"";flex:1;border-bottom:1px dotted #c9beA6;}
-  pre.json-block{
-    background:#eee6d4;border:1px solid #d8ccb0;border-radius:6px;padding:14px;
-    font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;
-    overflow-x:auto;white-space:pre-wrap;word-break:break-word;color:#2a2620;
-  }
   .text-block{font-size:14px;line-height:1.75;}
   .text-block b{color:var(--chili);}
   .caption-box{background:#eee6d4;border:1px solid #d8ccb0;border-radius:6px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-top:6px;white-space:pre-wrap;}
@@ -186,17 +181,6 @@
     padding:11px 18px;border-radius:7px;text-decoration:none;font-weight:700;font-size:14px;margin-top:4px;
   }
   .wa-link:hover{opacity:0.9;}
-
-  .bridge{margin-top:24px;padding-top:18px;border-top:2px dashed #c9beA6;}
-  .bridge p{font-size:13px;color:#6b6355;margin:0 0 12px;}
-  .bridge-links{display:flex;flex-wrap:wrap;gap:10px;}
-  .bridge-link{
-    display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:7px;
-    background:#2a2620;color:var(--paper);text-decoration:none;font-size:13px;font-weight:700;flex:1;min-width:150px;
-  }
-  .bridge-link small{font-weight:400;color:var(--paper-dim);font-size:11px;}
-  .bridge-link:hover{background:var(--chili);}
-  .bridge-link:hover small{color:#f0d9d0;}
 
   .tip{
     font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6b6355;
@@ -349,25 +333,6 @@
 
         <div class="nota-section">
           <div class="row-btn">
-            <div class="nota-section-title" style="flex:1;">Prompt Siap Tempel (untuk Bing / Gemini)</div>
-            <button class="copy-btn" id="copyPasteBtn">Copy</button>
-          </div>
-          <div class="caption-box" id="pastePromptOutput" style="font-family:'JetBrains Mono',monospace;font-size:12.5px;"></div>
-        </div>
-
-        <div class="nota-section">
-          <details>
-            <summary style="cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#6b6355;font-weight:700;">Detail Teknis (JSON) — buat referensi/edit manual</summary>
-            <div class="row-btn" style="margin-top:10px;">
-              <div style="flex:1;"></div>
-              <button class="copy-btn" id="copyJsonBtn">Copy</button>
-            </div>
-            <pre class="json-block" id="jsonOutput"></pre>
-          </details>
-        </div>
-
-        <div class="nota-section">
-          <div class="row-btn">
             <div class="nota-section-title" style="flex:1;">Paket Teks</div>
             <button class="copy-btn" id="copyTextBtn">Copy Semua</button>
           </div>
@@ -379,14 +344,9 @@
             <div class="nota-section-title" style="flex:1;">Visual Jadi</div>
             <button class="copy-btn" id="downloadCanvasBtn" style="display:none;">Download PNG</button>
           </div>
-          <div id="aiGenerateRow" style="margin-bottom:12px;">
-            <button class="copy-btn" id="aiGenerateBtn" style="background:var(--good);padding:9px 16px;font-size:13px;">✨ Generate dengan AI (Nano Banana)</button>
-            <span id="aiGenerateStatus" style="font-size:12px;color:#6b6355;margin-left:8px;font-family:'JetBrains Mono',monospace;"></span>
-          </div>
           <div class="canvas-frame" id="canvasFrame">
             <canvas id="composeCanvas"></canvas>
           </div>
-          <div class="tip" id="canvasHint">Klik "Generate dengan AI" buat hasil dari Nano Banana (pertahankan foto produk asli lo), atau langsung download versi overlay otomatis di bawah — gratis tanpa AI.</div>
         </div>
 
         <div class="nota-section" style="margin-bottom:0;">
@@ -394,16 +354,6 @@
           <a href="#" target="_blank" class="wa-link" id="waLinkBtn">
             💬 Buka Chat WhatsApp
           </a>
-        </div>
-
-        <div class="bridge">
-          <p>Mau versi lain yang di-generate ulang scene-nya pakai AI (bukan cuma overlay foto lo)? Paste JSON prompt di atas ke salah satu tool gratis ini:</p>
-          <div class="bridge-links">
-            <a href="https://www.bing.com/images/create" target="_blank" class="bridge-link">Bing Image Creator<small>Kuota paling longgar, gratis tanpa ribet</small></a>
-            <a href="https://gemini.google.com" target="_blank" class="bridge-link">Gemini (Nano Banana)<small>Terbaik kalau mau pertahankan foto produk asli</small></a>
-            <a href="https://labs.google/fx/tools/image-fx" target="_blank" class="bridge-link">ImageFX (Google)<small>~20-30 gambar/hari, food photography realistis</small></a>
-          </div>
-          <div class="tip">TIP &middot; Kalau hasil generate kurang pas, edit bagian "lighting" atau "color_palette" di JSON prompt, lalu generate ulang.</div>
         </div>
       </div>
       <div class="nota-bottom"></div>
@@ -494,22 +444,15 @@ function waDigits(raw){
   return d;
 }
 
-const SYSTEM_PROMPT = `Kamu adalah mesin generator prompt visual iklan untuk UMKM F&B Indonesia.
+const SYSTEM_PROMPT = `Kamu adalah mesin generator gaya visual iklan untuk UMKM F&B Indonesia.
 Tugasmu: dari data menu yang diberikan user, hasilkan SATU objek JSON valid (tidak ada teks lain di luar JSON) dengan schema PERSIS berikut:
 
 {
   "content_type": string,
-  "platform": string,
   "aspect_ratio": string,
-  "subject": { "product_name": string, "category": string, "styling": string },
-  "composition": { "camera_angle": string, "framing": string, "background": string },
-  "lighting": string,
-  "color_palette": { "primary": string, "secondary": string, "mood": string },
-  "text_overlay": { "headline": string, "price_tag": string, "cta": string, "placement": string },
+  "color_palette": { "primary": string (hex code, contoh "#C8402C"), "secondary": string (hex code), "mood": string },
+  "text_overlay": { "headline": string, "price_tag": string, "cta": string },
   "business_contact": { "business_name": string, "whatsapp_number": string, "whatsapp_link": string },
-  "negative_prompt": string,
-  "style_reference": string,
-  "paste_prompt": string,
   "text_package": {
     "headline": string,
     "sub_headline": string,
@@ -520,14 +463,10 @@ Tugasmu: dari data menu yang diberikan user, hasilkan SATU objek JSON valid (tid
 }
 
 Aturan penting:
-- "styling", "camera_angle", "framing", "background", "lighting", "style_reference" harus ditulis dalam bahasa Inggris deskriptif (food photography style), karena akan dipakai sebagai bahan mentah prompt ke AI image generator.
-- "paste_prompt" adalah field PALING PENTING untuk generate gambar: satu PARAGRAF natural language dalam Bahasa Inggris (bukan JSON, bukan list, bukan key:value), siap langsung di-paste ke tools conversational seperti Bing Image Creator / Gemini yang TIDAK mendukung negative_prompt terpisah dan TIDAK membaca format JSON sebagai instruksi. Paragraf ini harus:
-  - Merangkai subject, composition, lighting, color_palette, style_reference jadi satu deskripsi mengalir.
-  - WAJIB diawali dengan penegasan gaya realistis, contoh: "A photorealistic professional food photography shot, DSLR quality, NOT an illustration, NOT a cartoon, NOT 3D render, NOT painting —" supaya model bias ke foto asli, bukan gaya ilustratif (kecenderungan default DALL-E-based tools seperti Bing Image Creator).
-  - Menyisipkan hal-hal dari negative_prompt sebagai kalimat larangan positif di akhir paragraf, contoh: "Avoid blurry text, avoid distorted hands, avoid watermark, avoid cluttered frame."
-  - Tetap dalam bahasa Inggris karena kualitas hasil AI image tools jauh lebih baik dengan prompt Inggris.
-- "headline", "cta", "text_package" ditulis dalam Bahasa Indonesia gaya iklan warung/UMKM, singkat dan menjual, sesuai mood yang diminta.
-- "caption" dalam text_package harus siap-post: menarik, ada emoji secukupnya, ada hashtag di baris terpisah dalam field "hashtags".
+- "color_palette.primary" dan "secondary" harus kode hex warna sungguhan yang estetik dan sesuai kategori makanan + mood yang diminta (misal makanan pedas + hangat&homey → merah cabai/oranye hangat; dessert + mewah&premium → ungu tua/emas). Ini dipakai langsung sebagai warna aksen di visual.
+- "headline" di text_overlay harus PENDEK (maks 6 kata), menjual, dalam Bahasa Indonesia gaya iklan warung — ini yang bakal dirender besar di gambar.
+- "cta" di text_overlay juga pendek, actionable (maks 5 kata), termasuk nomor WA kalau CTA jenisnya order via WhatsApp.
+- "text_package" (headline, sub_headline, cta_text, caption, hashtags) untuk keperluan caption media sosial, boleh lebih panjang dan naratif.
 - whatsapp_link harus format: https://wa.me/[nomor]?text=[pesan url-encoded singkat menanyakan produk terkait]
 - Jangan menambahkan teks penjelasan apapun di luar objek JSON. Output HARUS bisa langsung di-parse JSON.parse().`;
 
@@ -616,12 +555,6 @@ function renderNota(parsed, bizName, waNum){
   document.getElementById('notaBizName').textContent = bizName;
   document.getElementById('notaMeta').textContent = 'NOTA-KONTEN · #' + String(notaCounter++).padStart(6,'0') + ' · ' + new Date().toLocaleDateString('id-ID');
 
-  const jsonForDisplay = { ...parsed };
-  delete jsonForDisplay.text_package;
-  delete jsonForDisplay.paste_prompt;
-  document.getElementById('jsonOutput').textContent = JSON.stringify(jsonForDisplay, null, 2);
-  document.getElementById('pastePromptOutput').textContent = parsed.paste_prompt || '(prompt tidak tersedia, coba generate ulang)';
-
   const tp = parsed.text_package || {};
   document.getElementById('textOutput').innerHTML = `
     <b>Headline:</b> ${escapeHtml(tp.headline||'')}<br>
@@ -633,12 +566,10 @@ function renderNota(parsed, bizName, waNum){
 
   const waLink = (parsed.business_contact && parsed.business_contact.whatsapp_link)
     ? parsed.business_contact.whatsapp_link
-    : `https://wa.me/${waNum}?text=${encodeURIComponent('Halo, saya mau tanya soal '+ (parsed.subject?.product_name||'produk ini'))}`;
+    : `https://wa.me/${waNum}?text=${encodeURIComponent('Halo, saya mau tanya soal '+ (parsed.text_overlay?.headline||'produk ini'))}`;
   document.getElementById('waLinkBtn').href = waLink;
 
-  window.__lastJson = JSON.stringify(parsed, null, 2);
   window.__lastText = `${tp.headline||''}\n${tp.sub_headline||''}\n${tp.cta_text||''}\n\n${tp.caption||''}\n\n${tp.hashtags||''}`;
-  window.__lastPastePrompt = parsed.paste_prompt || '';
 
   composeVisual(parsed);
 }
@@ -768,87 +699,7 @@ function composeVisual(parsed){
   }
 
   document.getElementById('downloadCanvasBtn').style.display = 'inline-block';
-  document.getElementById('canvasHint').textContent = productPhotoImg
-    ? 'Visual ini otomatis pakai foto produk & logo yang lo upload — langsung download, gratis.'
-    : 'Belum ada foto diupload, jadi latarnya pakai gradasi warna dari palette. Upload foto biar lebih representatif.';
-
-  window.__lastParsed = parsed;
 }
-
-async function generateWithNanoBanana(){
-  const statusEl = document.getElementById('aiGenerateStatus');
-  const btn = document.getElementById('aiGenerateBtn');
-  const key = document.getElementById('geminiKey').value.trim();
-  const parsed = window.__lastParsed;
-
-  if(!key){
-    statusEl.textContent = 'Isi API key Gemini dulu di atas ↑';
-    statusEl.style.color = 'var(--chili)';
-    return;
-  }
-  if(!parsed){
-    statusEl.textContent = 'Generate nota konten dulu.';
-    return;
-  }
-
-  btn.disabled = true;
-  statusEl.style.color = '#6b6355';
-  statusEl.textContent = 'menghubungi Nano Banana...';
-
-  const parts = [];
-  const instruction = productPhotoImg
-    ? `Edit this product photo into a professional F&B advertising visual. Keep the product's real appearance, shape and identity intact — do not replace it with a different-looking product. ${parsed.paste_prompt || ''} Overlay clean readable text on the image: headline "${parsed.text_overlay?.headline||''}", price "${parsed.text_overlay?.price_tag||''}", call to action "${parsed.text_overlay?.cta||''}". Output a single finished ad-ready image, aspect ratio ${parsed.aspect_ratio||'1:1'}.`
-    : `Create a professional F&B advertising visual from scratch. ${parsed.paste_prompt || ''} Overlay clean readable text on the image: headline "${parsed.text_overlay?.headline||''}", price "${parsed.text_overlay?.price_tag||''}", call to action "${parsed.text_overlay?.cta||''}". Output a single finished ad-ready image, aspect ratio ${parsed.aspect_ratio||'1:1'}.`;
-
-  if(productPhotoImg && productPhotoBase64){
-    parts.push({ inline_data: { mime_type: productPhotoMime || 'image/jpeg', data: productPhotoBase64 } });
-  }
-  parts.push({ text: instruction });
-
-  try{
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { responseModalities: ['TEXT','IMAGE'] }
-      })
-    });
-    const data = await res.json();
-    if(!res.ok){
-      throw new Error(data?.error?.message || `HTTP ${res.status}`);
-    }
-    const resultParts = data?.candidates?.[0]?.content?.parts || [];
-    const imgPart = resultParts.find(p=>p.inlineData || p.inline_data);
-    if(!imgPart){
-      const textPart = resultParts.find(p=>p.text);
-      throw new Error(textPart?.text ? ('Model menolak: ' + textPart.text.slice(0,120)) : 'Tidak ada gambar di response.');
-    }
-    const inline = imgPart.inlineData || imgPart.inline_data;
-    const b64 = inline.data;
-    const mime = inline.mimeType || inline.mime_type || 'image/png';
-
-    const canvas = document.getElementById('composeCanvas');
-    const ctx = canvas.getContext('2d');
-    const img = new Image();
-    img.onload = ()=>{
-      canvas.width = img.width; canvas.height = img.height;
-      ctx.drawImage(img,0,0);
-      document.getElementById('downloadCanvasBtn').style.display = 'inline-block';
-      statusEl.style.color = 'var(--good)';
-      statusEl.textContent = 'Berhasil ✓';
-    };
-    img.src = `data:${mime};base64,${b64}`;
-  }catch(err){
-    console.error(err);
-    statusEl.style.color = 'var(--chili)';
-    statusEl.textContent = 'Gagal: ' + (err.message||'unknown error');
-  }finally{
-    btn.disabled = false;
-  }
-}
-
-document.getElementById('aiGenerateBtn').addEventListener('click', generateWithNanoBanana);
 
 function roundRect(ctx, x, y, w, h, r){
   ctx.beginPath();
@@ -874,14 +725,6 @@ function escapeHtml(str){
   return div.innerHTML;
 }
 
-document.getElementById('copyPasteBtn').addEventListener('click', ()=>{
-  navigator.clipboard.writeText(window.__lastPastePrompt||'');
-  flashCopied('copyPasteBtn');
-});
-document.getElementById('copyJsonBtn').addEventListener('click', ()=>{
-  navigator.clipboard.writeText(window.__lastJson||'');
-  flashCopied('copyJsonBtn');
-});
 document.getElementById('copyTextBtn').addEventListener('click', ()=>{
   navigator.clipboard.writeText(window.__lastText||'');
   flashCopied('copyTextBtn');
