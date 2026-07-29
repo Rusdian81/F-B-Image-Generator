@@ -142,22 +142,6 @@
   .text-block{font-size:13.5px;line-height:1.7;}
   .text-block b{color:var(--chili);}
 
-  .bridge{margin-top:22px;padding-top:18px;border-top:2px dashed #c9beA6;}
-  .bridge p{font-size:12.5px;color:#6b6355;margin:0 0 10px;}
-  .bridge-links{display:flex;flex-wrap:wrap;gap:10px;}
-  .bridge-link{
-    display:flex;flex-direction:column;gap:2px;padding:9px 13px;border-radius:7px;
-    background:#2a2620;color:var(--paper);text-decoration:none;font-size:12.5px;font-weight:700;flex:1;min-width:140px;
-  }
-  .bridge-link small{font-weight:400;color:var(--paper-dim);font-size:10.5px;}
-  .bridge-link:hover{background:var(--chili);}
-
-  .wa-link{
-    display:inline-flex;align-items:center;gap:8px;background:var(--good);color:#fff;
-    padding:10px 16px;border-radius:7px;text-decoration:none;font-weight:700;font-size:13.5px;margin-top:16px;
-  }
-  .wa-link:hover{opacity:0.9;}
-
   footer{margin-top:40px;text-align:center;color:var(--paper-dim);font-size:12px;font-family:'JetBrains Mono',monospace;}
 </style>
 </head>
@@ -263,17 +247,6 @@
         </div>
 
         <div id="variantsContainer"></div>
-
-        <div class="bridge">
-          <p>Copy prompt di atas, paste ke salah satu tool gratis ini buat generate gambarnya:</p>
-          <div class="bridge-links">
-            <a href="https://www.bing.com/images/create" target="_blank" class="bridge-link">Bing Image Creator<small>Kuota paling longgar</small></a>
-            <a href="https://gemini.google.com" target="_blank" class="bridge-link">Gemini (Nano Banana)<small>Bisa upload foto referensi</small></a>
-            <a href="https://labs.google/fx/tools/image-fx" target="_blank" class="bridge-link">ImageFX (Google)<small>Food photography realistis</small></a>
-          </div>
-        </div>
-
-        <a href="#" target="_blank" class="wa-link" id="waLinkBtn">💬 Buka Chat WhatsApp</a>
       </div>
       <div class="nota-bottom"></div>
     </div>
@@ -313,10 +286,10 @@ function waDigits(raw){
 
 // ---- Curated aesthetic tables (no AI needed) ----
 const MOOD_STYLE = {
-  hangat:  { primary:'#C8402C', secondary:'#E8A33D', lighting:'warm golden hour side lighting, soft warm shadows', bg:'rustic wooden table, cozy homestyle kitchen ambiance, slight bokeh' },
-  modern:  { primary:'#1F2A33', secondary:'#3FA796', lighting:'bright even studio lighting, crisp clean highlights', bg:'minimalist light gray or white surface, negative space, contemporary styling' },
-  bold:    { primary:'#D91E5C', secondary:'#FFC72C', lighting:'high contrast dramatic lighting, vivid saturated tones', bg:'bold solid color backdrop, dynamic diagonal composition' },
-  mewah:   { primary:'#3B1F4E', secondary:'#D4AF37', lighting:'moody low-key lighting, elegant rim light, soft gold accents', bg:'dark fine-dining table setting, subtle marble or slate surface' }
+  hangat:  { primary:'#D9432B', secondary:'#F4C430', lightingType:'warm natural side lighting', lightingTone:'golden hour cinematic lighting', shadow:'soft realistic shadows, highlights on crispy/glossy texture', bg:'rustic wooden table, cozy traditional Indonesian kitchen ambiance, warm homey atmosphere', moodText:'hangat, menggugah selera, premium namun tetap merakyat' },
+  modern:  { primary:'#1F2A33', secondary:'#3FA796', lightingType:'bright even studio lighting', lightingTone:'crisp clean commercial lighting', shadow:'soft diffused shadows, subtle contact shadow', bg:'minimalist light gray or white surface, negative space, contemporary styling', moodText:'bersih, modern, profesional' },
+  bold:    { primary:'#D91E5C', secondary:'#FFC72C', lightingType:'high contrast directional lighting', lightingTone:'vivid saturated dramatic lighting', shadow:'hard graphic shadows, punchy highlights', bg:'bold solid color backdrop, dynamic diagonal composition', moodText:'berani, energik, mencolok' },
+  mewah:   { primary:'#3B1F4E', secondary:'#D4AF37', lightingType:'moody low-key side lighting', lightingTone:'elegant cinematic rim light with soft gold accents', shadow:'deep moody shadows, refined highlights', bg:'dark fine-dining table setting, subtle marble or slate surface', moodText:'mewah, eksklusif, premium' }
 };
 
 const CATEGORY_STYLE = {
@@ -327,9 +300,36 @@ const CATEGORY_STYLE = {
   'Menu Sehat / Diet': 'fresh vibrant colors, clean plating, natural daylight, crisp vegetables and healthy textures'
 };
 
+const CATEGORY_SLUG = {
+  'Makanan Berat': 'makanan_berat',
+  'Minuman': 'minuman',
+  'Dessert': 'dessert',
+  'Snack / Gorengan': 'snack_gorengan',
+  'Menu Sehat / Diet': 'menu_sehat_diet'
+};
+
 const ANGLE_VARIANTS = [
-  { label:'Top-Down Close-Up', angle:'45-degree top-down close-up shot, shallow depth of field' },
-  { label:'Hero Angle', angle:'eye-level hero shot, product centered, softly blurred background' }
+  { label:'Top-Down Close-Up', angle:'45-degree top-down close-up food shot', framing:'hero product centered, close-up composition, food occupying 70% frame' },
+  { label:'Hero Angle', angle:'eye-level hero shot, product centered', framing:'product slightly off-center, softly blurred background, editorial framing' }
+];
+
+const PLATFORM_MAP = {
+  banner_promo: 'instagram_feed',
+  youtube_thumbnail: 'youtube_thumbnail',
+  story_tiktok_ig: 'instagram_story',
+  typography_ad: 'instagram_feed'
+};
+
+const RESOLUTION_MAP = {
+  '4:5': '1080x1350',
+  '16:9': '1280x720',
+  '9:16': '1080x1920',
+  '1:1': '1080x1080'
+};
+
+const NEGATIVE_PROMPT_BASE = [
+  'blurry text', 'wrong spelling', 'distorted food', 'extra utensils clutter',
+  'fake looking food', 'low resolution', 'watermark', 'bad typography', 'messy composition'
 ];
 
 const HEADLINE_TEMPLATES = [
@@ -357,16 +357,67 @@ function buildVariant(idx, data){
   const cta = ctaTextFor(data.ctaType, data.waNum);
   const priceTag = data.price || '';
 
-  const pastePrompt = `A photorealistic professional food photography shot, DSLR quality, NOT an illustration, NOT a cartoon, NOT 3D render, NOT a painting — featuring ${data.prodName}, ${catStyle}. Camera: ${angle.angle}. Lighting: ${style.lighting}. Background: ${style.bg}. Color mood dominated by tones like ${style.primary} and ${style.secondary}. ${data.usp ? 'Highlight this selling point subtly through styling: '+data.usp+'. ' : ''}Aspect ratio ${data.ratio}, ${data.contentTypeLabel}. Avoid blurry text, avoid distorted hands, avoid watermark, avoid cluttered frame, avoid extra utensils.`;
+  const promptObj = {
+    content_type: data.contentType,
+    platform: PLATFORM_MAP[data.contentType] || 'instagram_feed',
+    aspect_ratio: data.ratio,
+    resolution: RESOLUTION_MAP[data.ratio] || '1080x1350',
+    subject: {
+      product_name: data.prodName,
+      category: CATEGORY_SLUG[data.category] || 'makanan_berat',
+      visual_description: `${catStyle}${data.usp ? ', ' + data.usp : ''}, extremely appetizing food presentation`,
+      styling: 'premium food photography, high appetite appeal, restaurant quality plating'
+    },
+    composition: {
+      camera_angle: angle.angle,
+      framing: angle.framing,
+      depth_of_field: 'shallow depth of field, blurred background',
+      background: style.bg
+    },
+    lighting: {
+      type: style.lightingType,
+      tone: style.lightingTone,
+      shadow: style.shadow
+    },
+    color_palette: {
+      primary: style.primary,
+      secondary: style.secondary,
+      mood: style.moodText
+    },
+    design_style: {
+      style_reference: 'premium food advertising poster, editorial food magazine style, shot on 50mm lens',
+      visual_effect: 'cinematic contrast, realistic texture, mouth-watering details'
+    },
+    text_overlay: {
+      headline: {
+        text: headline,
+        style: 'bold modern typography, high-impact food campaign style',
+        placement: 'top third area'
+      },
+      ...(priceTag ? {
+        price_tag: {
+          text: priceTag,
+          style: 'large discount badge, high visibility, red-yellow promo sticker',
+          placement: 'bottom right corner'
+        }
+      } : {}),
+      cta: {
+        text: cta,
+        style: 'strong call-to-action button style',
+        placement: 'bottom center'
+      }
+    },
+    marketing_angle: {
+      hook: data.usp || `${data.prodName} wajib coba`,
+      emotion: 'penasaran + lapar + ingin mencoba',
+      urgency: data.promo || 'promo terbatas'
+    },
+    negative_prompt: NEGATIVE_PROMPT_BASE
+  };
 
-  return { headline, cta, priceTag, primary: style.primary, secondary: style.secondary, angleLabel: angle.label, pastePrompt };
-}
+  const pastePrompt = JSON.stringify(promptObj, null, 2);
 
-function contentTypeLabel(type){
-  if(type==='youtube_thumbnail') return 'YouTube thumbnail composition, bold focal point';
-  if(type==='story_tiktok_ig') return 'vertical mobile story composition';
-  if(type==='typography_ad') return 'clean composition leaving space for bold typography overlay';
-  return 'square/portrait ad banner composition';
+  return { primary: style.primary, secondary: style.secondary, angleLabel: angle.label, pastePrompt };
 }
 
 document.getElementById('generateBtn').addEventListener('click', ()=>{
@@ -392,7 +443,7 @@ document.getElementById('generateBtn').addEventListener('click', ()=>{
   const data = {
     prodName, category, price, usp, promo, ctaType, waNum,
     mood: selectedMood, ratio: selectedRatio,
-    contentTypeLabel: contentTypeLabel(selectedContentType)
+    contentType: selectedContentType
   };
 
   document.getElementById('notaBizName').textContent = bizName;
@@ -416,20 +467,12 @@ document.getElementById('generateBtn').addEventListener('click', ()=>{
           <span class="swatch" style="background:${v.secondary}"></span>
         </span>
       </div>
-      <div class="nota-section">
+      <div class="nota-section" style="margin-bottom:0;">
         <div class="row-btn">
-          <div class="nota-section-title" style="flex:1;">Prompt Siap Tempel</div>
+          <div class="nota-section-title" style="flex:1;">Prompt JSON Siap Tempel</div>
           <button class="copy-btn copy-prompt-btn" data-idx="${i}">Copy</button>
         </div>
-        <div class="prompt-box">${v.pastePrompt}</div>
-      </div>
-      <div class="nota-section" style="margin-bottom:0;">
-        <div class="nota-section-title">Elemen Teks buat Overlay</div>
-        <div class="text-block">
-          <b>Headline:</b> ${v.headline}<br>
-          ${v.priceTag ? `<b>Harga:</b> ${v.priceTag}<br>` : ''}
-          <b>CTA:</b> ${v.cta}
-        </div>
+        <div class="prompt-box">${v.pastePrompt.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
       </div>
     `;
     container.appendChild(block);
@@ -444,9 +487,6 @@ document.getElementById('generateBtn').addEventListener('click', ()=>{
       setTimeout(()=>{ btn.textContent = original; }, 1200);
     });
   });
-
-  const waLink = `https://wa.me/${waNum}?text=${encodeURIComponent('Halo, saya mau tanya soal '+prodName)}`;
-  document.getElementById('waLinkBtn').href = waLink;
 
   outputZone.style.display = 'block';
   outputZone.scrollIntoView({behavior:'smooth', block:'start'});
