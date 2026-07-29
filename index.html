@@ -273,9 +273,9 @@
     </div>
     <div class="row2">
       <div class="field">
-        <label>Foto Produk (wajib)</label>
+        <label>Foto Produk (opsional)</label>
         <input type="file" id="prodPhoto" accept="image/*">
-        <div class="upload-hint" id="prodPhotoHint">Belum ada foto — wajib diisi biar visual pakai produk asli lo</div>
+        <div class="upload-hint" id="prodPhotoHint">Gak wajib — tanpa foto, visual dibuat dari data menu (nama, kategori, warna) pakai layout & gradient otomatis</div>
       </div>
       <div class="field">
         <label>Logo Usaha (opsional)</label>
@@ -319,7 +319,7 @@
     </div>
   </div>
 
-  <button class="btn-generate" id="generateBtn">Generate Nota Konten</button>
+  <button class="btn-generate" id="generateBtn">Generate</button>
   <div class="error-box" id="errorBox"></div>
 
   <div class="loading-state" id="loadingState">
@@ -365,6 +365,8 @@ let productPhotoBase64 = null;
 let productPhotoMime = null;
 let bizLogoImg = null;
 let photoLoading = false;
+let currentProdName = '';
+let currentCategory = '';
 
 function loadImageFromFile(file){
   return new Promise((resolve,reject)=>{
@@ -383,7 +385,7 @@ function loadImageFromFile(file){
 document.getElementById('prodPhoto').addEventListener('change', async (e)=>{
   const file = e.target.files[0];
   const hint = document.getElementById('prodPhotoHint');
-  if(!file){ productPhotoImg=null; productPhotoBase64=null; hint.textContent='Belum ada foto — wajib diisi biar visual pakai produk asli lo'; hint.classList.remove('ok'); return; }
+  if(!file){ productPhotoImg=null; productPhotoBase64=null; hint.textContent='Gak wajib — tanpa foto, visual dibuat dari data menu (nama, kategori, warna) pakai layout & gradient otomatis'; hint.classList.remove('ok'); return; }
   photoLoading = true;
   hint.textContent = 'Membaca foto...';
   hint.classList.remove('ok');
@@ -482,6 +484,8 @@ document.getElementById('generateBtn').addEventListener('click', async ()=>{
   const promo = document.getElementById('promoText').value.trim();
   const ctaType = document.getElementById('ctaType').value;
   const ratio = ratioForType(selectedContentType);
+  currentProdName = prodName;
+  currentCategory = category;
 
   const errorBox = document.getElementById('errorBox');
   const loadingState = document.getElementById('loadingState');
@@ -503,14 +507,6 @@ document.getElementById('generateBtn').addEventListener('click', async ()=>{
   }
   if(photoLoading){
     errorBox.textContent = 'Tunggu sebentar, foto masih diproses...';
-    errorBox.style.display = 'block';
-    return;
-  }
-  if(!productPhotoImg){
-    errorBox.textContent = 'Upload foto produk dulu — wajib, karena visual dibuat dari foto asli lo.';
-    errorBox.style.display = 'block';
-    return;
-  }
     errorBox.style.display = 'block';
     return;
   }
@@ -612,6 +608,15 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, align){
   return lines.length;
 }
 
+function categoryEmoji(category){
+  const c = (category||'').toLowerCase();
+  if(c.includes('minuman')) return '🥤';
+  if(c.includes('dessert')) return '🍰';
+  if(c.includes('snack') || c.includes('goreng')) return '🍟';
+  if(c.includes('sehat') || c.includes('diet')) return '🥗';
+  return '🍽️';
+}
+
 function composeVisual(variant, aspectRatioLabel, canvasId, downloadBtnId){
   const dims = ratioDims(selectedContentType);
   const canvas = document.getElementById(canvasId);
@@ -649,6 +654,37 @@ function composeVisual(variant, aspectRatioLabel, canvasId, downloadBtnId){
     grad.addColorStop(1, secondary);
     ctx.fillStyle = grad;
     ctx.fillRect(0,0,dims.w,dims.h);
+
+    // decorative diagonal texture
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = dims.w*0.006;
+    for(let i=-dims.h; i<dims.w; i+=dims.w*0.07){
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i+dims.h, dims.h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // large decorative category icon, top-right, low opacity
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.font = `${Math.round(dims.w*0.34)}px Arial, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText(categoryEmoji(currentCategory), dims.w - dims.w*0.02, dims.h*0.48);
+    ctx.restore();
+
+    // stylized product name as centerpiece
+    if(currentProdName){
+      const dpad = dims.w*0.06;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.font = `900 ${Math.round(dims.w*0.13)}px Arial, sans-serif`;
+      wrapText(ctx, currentProdName.toUpperCase(), dpad, dims.h*0.42, dims.w-dpad*2, dims.w*0.135, 'left');
+      ctx.restore();
+    }
   }
 
   const pad = dims.w*0.06;
