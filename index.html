@@ -241,13 +241,9 @@
   </div>
 
   <div class="profile" style="border-color:var(--turmeric);">
-    <div class="profile-label" style="color:var(--turmeric);">API Key Gemini (gratis, punya lo sendiri — buat generate visual pakai Nano Banana)</div>
+    <div class="profile-label" style="color:var(--turmeric);">API Key Gemini (gratis) — <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--turmeric);">ambil di sini</a></div>
     <div class="field" style="margin-bottom:0;grid-column:1/-1;">
-      <input type="password" id="geminiKey" placeholder="Tempel API key dari aistudio.google.com/apikey">
-      <div class="upload-hint" id="geminiKeyHint">
-        Belum punya? Ambil gratis di <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--turmeric);">aistudio.google.com/apikey</a> (akun Google biasa, gak perlu kartu kredit).
-        Key ini cuma disimpan di memory browser lo selama sesi ini, gak dikirim ke server manapun selain langsung ke Google.
-      </div>
+      <input type="password" id="geminiKey" placeholder="Tempel API key kamu di sini">
     </div>
   </div>
 
@@ -299,7 +295,6 @@
         <div class="upload-hint" id="bizLogoHint">Belum ada logo</div>
       </div>
     </div>
-    <div class="tip" style="margin-top:2px;">Foto &amp; logo diproses langsung di browser lo, gak dikirim ke server manapun.</div>
   </div>
 
   <div class="panel">
@@ -391,7 +386,7 @@
           <div class="canvas-frame" id="canvasFrame">
             <canvas id="composeCanvas"></canvas>
           </div>
-          <div class="tip" id="canvasHint">Tempel API key Gemini di atas buat generate versi AI (pertahankan foto produk asli lo). Tanpa key, ini fallback ke overlay foto + teks otomatis — tetap gratis, tapi lebih sederhana.</div>
+          <div class="tip" id="canvasHint">Klik "Generate dengan AI" buat hasil dari Nano Banana (pertahankan foto produk asli lo), atau langsung download versi overlay otomatis di bawah — gratis tanpa AI.</div>
         </div>
 
         <div class="nota-section" style="margin-bottom:0;">
@@ -415,7 +410,7 @@
     </div>
   </div>
 
-  <footer>Prototype internal &middot; dibuat buat didiskusikan, bukan produk final</footer>
+  <footer></footer>
 </div>
 
 <script>
@@ -537,6 +532,7 @@ Aturan penting:
 - Jangan menambahkan teks penjelasan apapun di luar objek JSON. Output HARUS bisa langsung di-parse JSON.parse().`;
 
 document.getElementById('generateBtn').addEventListener('click', async ()=>{
+  const geminiKey = document.getElementById('geminiKey').value.trim();
   const bizName = document.getElementById('bizName').value.trim() || 'Usaha Kuliner';
   const bizWaRaw = document.getElementById('bizWa').value.trim();
   const waNum = waDigits(bizWaRaw || '0800000000');
@@ -557,6 +553,11 @@ document.getElementById('generateBtn').addEventListener('click', async ()=>{
   errorBox.style.display = 'none';
   outputZone.style.display = 'none';
 
+  if(!geminiKey){
+    errorBox.textContent = 'Isi API key Gemini dulu di atas (gratis, link ada di sebelah label).';
+    errorBox.style.display = 'block';
+    return;
+  }
   if(!prodName){
     errorBox.textContent = 'Nama menu/produk wajib diisi.';
     errorBox.style.display = 'block';
@@ -582,26 +583,28 @@ document.getElementById('generateBtn').addEventListener('click', async ()=>{
 Hasilkan JSON sesuai schema. whatsapp_number harus persis "${waNum}".`;
 
   try{
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
       body: JSON.stringify({
-        model: "claude-sonnet-4-6",
-        max_tokens: 1000,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: userMessage }]
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ parts: [{ text: userMessage }] }],
+        generationConfig: { responseMimeType: "application/json" }
       })
     });
     const data = await response.json();
-    let raw = data.content.map(b=>b.text||'').join('').trim();
-    raw = raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
+    if(!response.ok){
+      throw new Error(data?.error?.message || `HTTP ${response.status}`);
+    }
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if(!raw) throw new Error('Response kosong dari Gemini.');
     const parsed = JSON.parse(raw);
     renderNota(parsed, bizName, waNum);
     outputZone.style.display = 'block';
     outputZone.scrollIntoView({behavior:'smooth', block:'start'});
   }catch(err){
     console.error(err);
-    errorBox.textContent = 'Gagal generate — coba lagi ya. (' + (err.message||'unknown error') + ')';
+    errorBox.textContent = 'Gagal generate — ' + (err.message||'coba lagi ya.');
     errorBox.style.display = 'block';
   }finally{
     btn.disabled = false;
