@@ -67,6 +67,17 @@
     width:100%;background:var(--chalk-black);border:1px solid var(--line);
     color:var(--paper);padding:11px 12px;border-radius:7px;font-size:14.5px;font-family:'Inter',sans-serif;
   }
+  input[type=file]{
+    width:100%;background:var(--chalk-black);border:1px dashed var(--line);
+    color:var(--paper-dim);padding:10px 12px;border-radius:7px;font-size:13px;font-family:'Inter',sans-serif;
+  }
+  input[type=file]::file-selector-button{
+    background:var(--chili);color:#fff;border:none;border-radius:5px;padding:6px 12px;
+    font-weight:600;font-size:12.5px;margin-right:10px;cursor:pointer;
+  }
+  .upload-preview{margin-top:10px;display:none;}
+  .upload-preview img{width:100%;max-height:120px;object-fit:cover;border-radius:7px;border:1px solid var(--line);}
+  .upload-note{font-size:12px;color:var(--paper-dim);line-height:1.6;margin:14px 0 0;}
   input:focus, select:focus{outline:2px solid var(--chili-bright);outline-offset:1px;border-color:var(--chili-bright);}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   @media(max-width:560px){.row2{grid-template-columns:1fr;}}
@@ -234,6 +245,23 @@
     </div>
   </div>
 
+  <div class="panel">
+    <h2>5. Referensi Visual (Opsional)</h2>
+    <div class="row2">
+      <div class="field" style="margin-bottom:0;">
+        <label>Foto Produk (referensi)</label>
+        <input type="file" id="prodPhotoInput" accept="image/*">
+        <div class="upload-preview" id="prodPhotoPreview"></div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Logo Usaha (opsional)</label>
+        <input type="file" id="logoInput" accept="image/*">
+        <div class="upload-preview" id="logoPreview"></div>
+      </div>
+    </div>
+    <p class="upload-note">Foto/logo ini cuma buat referensi lu sendiri — nanti tinggal di-upload manual ke tool yang support foto referensi (misal Gemini). Statusnya bakal ikut ditulis di JSON prompt.</p>
+  </div>
+
   <button class="btn-generate" id="generateBtn">Generate</button>
   <div class="error-box" id="errorBox"></div>
 
@@ -260,6 +288,26 @@ let notaCounter = 1;
 let selectedContentType = 'banner_promo';
 let selectedRatio = '4:5';
 let selectedMood = 'hangat';
+let hasProductPhoto = false;
+let hasLogo = false;
+
+function handleUploadPreview(inputId, previewId, onDone){
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+  input.addEventListener('change', ()=>{
+    const file = input.files && input.files[0];
+    if(!file){ preview.style.display='none'; preview.innerHTML=''; onDone(false); return; }
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      preview.innerHTML = `<img src="${e.target.result}" alt="preview">`;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    onDone(true);
+  });
+}
+handleUploadPreview('prodPhotoInput','prodPhotoPreview', (v)=>{ hasProductPhoto = v; });
+handleUploadPreview('logoInput','logoPreview', (v)=>{ hasLogo = v; });
 
 document.querySelectorAll('#contentTypeChips .chip').forEach(chip=>{
   chip.addEventListener('click', ()=>{
@@ -418,6 +466,10 @@ function buildVariant(idx, data){
       emotion: 'penasaran + lapar + ingin mencoba',
       urgency: data.promo || 'promo terbatas'
     },
+    reference_assets: {
+      product_photo: data.hasProductPhoto ? 'disediakan user, upload manual ke tool yang support foto referensi (contoh: Gemini Nano Banana) supaya hasil lebih mirip produk asli' : 'tidak ada, generate dari deskripsi',
+      logo: data.hasLogo ? 'disediakan user, upload manual ke tool yang support image reference untuk ditempel/dijadikan acuan branding' : 'tidak ada'
+    },
     negative_prompt: NEGATIVE_PROMPT_BASE
   };
 
@@ -449,7 +501,8 @@ document.getElementById('generateBtn').addEventListener('click', ()=>{
   const data = {
     prodName, category, price, usp, promo, ctaType, waNum, bizName,
     mood: selectedMood, ratio: selectedRatio,
-    contentType: selectedContentType
+    contentType: selectedContentType,
+    hasProductPhoto, hasLogo
   };
 
   document.getElementById('notaBizName').textContent = bizName;
